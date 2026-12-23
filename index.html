@@ -141,6 +141,8 @@ footer .logo{width:80px}
 .combo button{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold);font-size:1.4rem;cursor:pointer}
 .combo output{display:inline-block;width:40px;font-weight:800}
 .info ul{margin:0;padding-left:20px}
+#combos{display:flex;flex-wrap:wrap;justify-content:center}.combo{flex:0 0 100%}
+@media(min-width:640px){.combo{flex-basis:calc(50% - 7px)}}@media(min-width:900px){.combo{flex-basis:calc(33.333% - 10px)}}
 </style>
 </head>
 <body>
@@ -148,7 +150,7 @@ footer .logo{width:80px}
 <header id="inicio"><span class="logo" role="img" aria-label="Logomarca Cantinho da Carne"></span><h1>Sabor que reúne, qualidade que fica</h1><p>Desde 2017</p></header>
 <main>
 <section id="sobre"><div class="w"><h2>Sobre o Cantinho da Carne</h2><p>Desde 2017 vendendo espetos crus, prontos para você levar à brasa.</p>
-<div class="grade"><div class="card"><h3>Sob encomenda</h3>Faça sua encomenda e escolha entre receber em casa ou retirar.</div><div class="card"><h3>Variedade</h3>Carnes, frango, porco, calabresa, queijos, camarão e pães.</div><div class="card"><h3>Do seu jeito</h3>Espetos por unidade, em pacotes com 5 ou 10 do mesmo sabor, ou em combos.</div><div class="card"><h3>Pedido fácil</h3>Monte seu pedido aqui, veja o valor e envie pelo WhatsApp.</div></div><div class="card info" style="margin-top:14px"><h3>Informações do pedido</h3><ul><li>A entrega tem taxa.</li><li>Aceitamos dinheiro, Pix e cartão (com a taxa da máquina).</li><li>Pedidos acima de 100 unidades: 50% adiantado e o restante no ato da entrega.</li></ul></div></div></section>
+<div class="grade"><div class="card"><h3>Sob encomenda</h3>Faça sua encomenda e escolha entre receber em casa ou retirar.</div><div class="card"><h3>Variedade</h3>Carnes, frango, porco, calabresa, queijos, camarão e pães.</div><div class="card"><h3>Do seu jeito</h3>Espetos por unidade, em pacotes com 5 ou 10 do mesmo sabor, ou em combos.</div><div class="card"><h3>Pedido fácil</h3>Monte seu pedido aqui, veja o valor e envie pelo WhatsApp.</div></div><div class="card info" style="margin-top:14px"><h3>Informações do pedido</h3><ul><li>A entrega tem taxa.</li><li>Aceitamos dinheiro, Pix e cartão (taxa da máquina: 3% no débito e 5% no crédito).</li><li>Pedidos acima de 100 unidades: 50% adiantado e o restante no ato da entrega.</li></ul></div></div></section>
 <section id="promocoes"><div class="w"><h2>Combos em promoção</h2><p>Toque em + para incluir o combo no seu pedido.</p><div id="combos"></div></div></section>
 <section class="alt" id="cardapio"><div class="w"><h2>Monte seu pedido</h2><p>Escolha unidade, pacote com 5 ou com 10 e informe a quantidade de cada sabor. Dá para misturar. Os acompanhamentos são por unidade.</p>
 <div class="tipos"><button type="button" data-t="0" aria-pressed="true">Unidade</button><button type="button" data-t="1" aria-pressed="false">Pacotes com 5</button><button type="button" data-t="2" aria-pressed="false">Pacotes com 10</button></div>
@@ -157,7 +159,7 @@ footer .logo{width:80px}
 <label>Nome<input type="text" id="nome" autocomplete="name"></label>
 <label>Como quer receber?<select id="modo"><option value="" disabled selected>Selecione</option><option>Entrega</option><option>Retirada</option></select></label>
 <label id="endL" hidden>Endereço de entrega<input type="text" id="end" autocomplete="address-line1"></label>
-<label>Forma de pagamento<select id="pag"><option value="" disabled selected>Selecione</option><option>Pix</option><option>Dinheiro</option><option>Cartão (com taxa da máquina)</option></select></label>
+<label>Forma de pagamento<select id="pag"><option value="" disabled selected>Selecione</option><option>Pix</option><option>Dinheiro</option><option value="Cartão de débito">Cartão de débito (+3%)</option><option value="Cartão de crédito">Cartão de crédito (+5%)</option></select></label>
 <p id="sinal" hidden><b>Pedido acima de 100 unidades: 50% adiantado e o restante na entrega.</b></p>
 <label>Para que dia?<input type="date" id="dia"></label>
 <label>Observações<textarea id="obs" rows="2"></textarea></label>
@@ -188,7 +190,6 @@ const C=[
 [30,5,6800,"5 carnes, 5 frangos, 5 línguas, 5 corações, 5 queijos, 5 pães de alho"],
 [50,10,9900,"10 carnes, 10 frangos, 10 calabresas, 10 línguas, 10 porcos"],
 [70,13,16300,"20 carnes, 10 asinhas, 10 corações, 10 línguas, 10 porcos, 10 calabresas"],
-[100,15,19300,"30 carnes, 20 frangos, 10 calabresas, 10 línguas, 10 porcos, 10 queijos, 10 pães de alho"],
 [170,25,38900,"50 carnes, 40 cupins, 20 frangos, 20 corações, 10 línguas, 10 queijos, 10 calabresas, 10 pães de alho"],
 [200,40,45000,"80 carnes, 20 frangos, 20 corações, 20 queijos, 20 línguas, 10 calabresas, 10 asinhas, 10 porcos, 10 pães de alho"]];
 const Q=C.map(()=>0);
@@ -198,6 +199,9 @@ const unidades=()=>C.reduce((t,c,k)=>t+c[0]*Q[k],0)+P.reduce((t,a)=>t+TAM.reduce
 const col=i=>S[i].un?0:T;
 const valor=()=>C.reduce((t,c,k)=>t+c[2]*Q[k],0)+S.reduce((t,x,i)=>t+x.v*TAM.reduce((q,n,k)=>q+P[i][k]*n,0),0);
 const linhas=()=>[...C.flatMap(([n,,v,d],k)=>Q[k]?[`${Q[k]}x Combo ${n} espetinhos (${d}) = ${brl(Q[k]*v)}`]:[]),...S.flatMap((x,i)=>{const a=P[i][0];if(x.un)return a?[`${x.n}: ${a} ${a>1?"unidades":"unidade"} = ${brl(a*x.v)}`]:[];return TAM.flatMap((t,k)=>P[i][k]?[`${x.n}: ${P[i][k]} ${t===1?(P[i][k]>1?"unidades":"unidade"):(P[i][k]>1?"pacotes":"pacote")+" com "+t} = ${brl(P[i][k]*t*x.v)}`]:[])})];
+const PCT={"Cartão de débito":3,"Cartão de crédito":5};
+const pct=()=>PCT[$("pag").value]||0;
+const taxa=()=>Math.round(valor()*pct()/100);
 function pinta(){
 const u=unidades();
 Q.forEach((q,k)=>$("c"+k).textContent=q);
@@ -208,7 +212,7 @@ $("v"+i).textContent=x.un?"":(T?"unitário "+brl(x.v):"por espeto");
 $("p"+i).textContent=brl(x.un?x.v:x.v*TAM[T]);
 });
 $("resumo").innerHTML=linhas().map(l=>`<li>${l}</li>`).join("")||"<li>Nenhum item selecionado</li>";
-$("total").textContent="Valor do pedido: "+brl(valor());
+$("total").innerHTML=pct()?`Produtos: ${brl(valor())}<br>Taxa do cartão (${pct()}%): ${brl(taxa())}<br>Valor do pedido: ${brl(valor()+taxa())}`:"Valor do pedido: "+brl(valor());
 $("qtd").textContent=u?"Total: "+u+(u===1?" espeto":" espetos"):"";
 $("erro").textContent="";
 salvar();
@@ -226,7 +230,7 @@ if(Array.isArray(d.Q)&&d.Q.length===C.length)d.Q.forEach((q,k)=>Q[k]=Math.max(0,
 if([0,1,2].includes(d.T)){T=d.T;document.querySelectorAll(".tipos button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.t===T))}
 ["nome","modo","end","pag","dia","obs"].forEach(id=>{if(typeof d[id]==="string")$(id).value=d[id]});
 if(!["Entrega","Retirada",""].includes($("modo").value))$("modo").value="";
-if(!["Pix","Dinheiro","Cartão (com taxa da máquina)",""].includes($("pag").value))$("pag").value="";
+if(!["Pix","Dinheiro","Cartão de débito","Cartão de crédito",""].includes($("pag").value))$("pag").value="";
 $("endL").hidden=$("modo").value!=="Entrega";
 }catch(e){}}
 function limpar(){
@@ -243,6 +247,7 @@ if($("dia").value&&$("dia").value<$("dia").min)$("dia").value="";
 pinta();
 ["nome","modo","end","pag","dia","obs"].forEach(id=>{$(id).addEventListener("input",salvar);$(id).addEventListener("change",salvar)});
 $("limpar").onclick=limpar;
+$("pag").addEventListener("change",pinta);
 const navEl=document.querySelector("nav");
 function syncNav(){document.documentElement.style.scrollPaddingTop=(navEl.offsetHeight+12)+"px"}
 addEventListener("resize",syncNav);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncNav);syncNav();
@@ -260,7 +265,7 @@ $("erro").textContent=erro;
 if(erro){$("erro").scrollIntoView({block:"center"});return}
 const itens=linhas().map(l=>"• "+l);
 const u=unidades();
-const msg=["Olá, Cantinho da Carne! Quero fazer um pedido:","",...itens,"","Total: "+u+(u===1?" espeto":" espetos"),"Valor do pedido: "+brl(valor())+(modo==="Entrega"?" (sem a taxa de entrega)":""),"Nome: "+nome,"Pagamento: "+$("pag").value,...(u>100?["Sinal de 50% adiantado (pedido acima de 100 unidades)"]:[]),modo+(modo==="Entrega"?": "+end:""),"Data: "+dia.split("-").reverse().join("/"),$("obs").value.trim()&&"Obs.: "+$("obs").value.trim()].join("\n");
+const msg=["Olá, Cantinho da Carne! Quero fazer um pedido:","",...itens,"","Total: "+u+(u===1?" espeto":" espetos"),...(pct()?["Produtos: "+brl(valor()),"Taxa do cartão ("+pct()+"%): "+brl(taxa())]:[]),"Valor do pedido: "+brl(valor()+taxa())+(modo==="Entrega"?" (sem a taxa de entrega)":""),"Nome: "+nome,"Pagamento: "+$("pag").value,...(u>100?["Sinal de 50% adiantado (pedido acima de 100 unidades)"]:[]),modo+(modo==="Entrega"?": "+end:""),"Data: "+dia.split("-").reverse().join("/"),$("obs").value.trim()&&"Obs.: "+$("obs").value.trim()].join("\n");
 const url="https://wa.me/5584986296221?text="+encodeURIComponent(msg.trim());
 const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.hidden=true;document.body.appendChild(a);a.click();a.remove();};
 </script>
